@@ -43,8 +43,7 @@ dmg:
   artifactName: ${name}-${version}-${arch}.${ext}
 linux:
   target:
-    - deb
-    - rpm
+    - AppImage
     - tar.gz
   maintainer: ThinkInAIXYZ
   category: Utility
