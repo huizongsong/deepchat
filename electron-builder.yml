@@ -28,7 +28,9 @@ nsis:
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
-# afterSign: scripts/notarize.js
+  allowToChangeInstallationDirectory: true
+  oneClick: false
+afterSign: scripts/notarize.js
 afterPack: scripts/afterPack.js
 mac:
   entitlementsInherit: build/entitlements.mac.plist
@@ -43,8 +45,7 @@ dmg:
   artifactName: ${name}-${version}-${arch}.${ext}
 linux:
   target:
-    - deb
-    - rpm
+    - AppImage
     - tar.gz
   maintainer: ThinkInAIXYZ
   category: Utility
