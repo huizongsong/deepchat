@@ -12,11 +12,20 @@
       </div>
       <div class="flex items-center gap-2">
         <!-- MCP开关 -->
-        <Switch
-          :checked="isDifyMcpEnabled"
-          :disabled="!mcpStore.mcpEnabled"
-          @update:checked="toggleDifyMcpServer"
-        />
+        <TooltipProvider>
+          <Tooltip :delay-duration="200">
+            <TooltipTrigger as-child>
+              <Switch
+                :checked="isDifyMcpEnabled"
+                :disabled="!mcpStore.mcpEnabled"
+                @update:checked="toggleDifyMcpServer"
+              />
+            </TooltipTrigger>
+            <TooltipContent v-if="!mcpStore.mcpEnabled">
+              <p>{{ t('settings.mcp.enableToAccess') }}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
         <Button
           variant="outline"
           size="sm"
@@ -169,7 +178,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@iconify/vue'
 import { Button } from '@/components/ui/button'
@@ -186,6 +195,7 @@ import {
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
 import { useMcpStore } from '@/stores/mcp'
 import { useToast } from '@/components/ui/toast'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 // 对话框状态
 const isDifyConfigDialogOpen = ref(false)
@@ -304,9 +314,9 @@ const removeDifyConfig = async (index: number) => {
 const updateDifyConfigToMcp = async () => {
   try {
     // 将配置转换为MCP需要的格式 - 转换为JSON字符串
-    const envJson = JSON.stringify({
-      configs: difyConfigs.value
-    })
+    const envJson = {
+      configs: toRaw(difyConfigs.value)
+    }
     // 更新到MCP服务器
     await mcpStore.updateServer('difyKnowledge', {
       env: envJson
